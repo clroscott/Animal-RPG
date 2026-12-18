@@ -3,15 +3,15 @@
 . (Join-Path $PSScriptRoot 'GitHubApi.ps1')
 
 $projectId = 'PVT_kwHOAFPpsc4BwQ4B'
-$source = Graph 'query { user(login:"clroscott") { projectV2(number:3) { fields(first:50) { nodes { ... on ProjectV2Field { name dataType } ... on ProjectV2SingleSelectField { name dataType options { name color description } } } } views(first:20) { nodes { name fields(first:50) { nodes { ... on ProjectV2Field { name } ... on ProjectV2SingleSelectField { name } ... on ProjectV2IterationField { name } } } } } } } }'
-$target = Graph 'query { node(id:"PVT_kwHOAFPpsc4BwQ4B") { ... on ProjectV2 { fields(first:50) { nodes { ... on ProjectV2Field { id name } ... on ProjectV2SingleSelectField { id name options { id name } } ... on ProjectV2IterationField { id name } } } views(first:20) { nodes { id name layout } } } } }'
+$source = Graph 'query { user(login:"clroscott") { projectV2(number:3) { fields(first:50) { nodes { ... on ProjectV2Field { name dataType } ... on ProjectV2SingleSelectField { name dataType options { name color description } } } } views(first:20) { nodes { name number layout filter fields(first:50) { nodes { ... on ProjectV2Field { name } ... on ProjectV2SingleSelectField { name } ... on ProjectV2IterationField { name } } } } } } } }'
+$target = Graph 'query { node(id:"PVT_kwHOAFPpsc4BwQ4B") { ... on ProjectV2 { fields(first:50) { nodes { ... on ProjectV2Field { id name } ... on ProjectV2SingleSelectField { id name options { id name } } ... on ProjectV2IterationField { id name } } } views(first:20) { nodes { id name number layout } } } } }'
 $fields = @($target.node.fields.nodes)
 $status = $fields | Where-Object name -eq 'Status'
-$statusNames = @('Feedback', 'Future Ideas', 'Planned', 'Backlog', 'Ready', 'In progress', 'Blocked', 'Testing/Review', 'Done')
+$sourceStatus = $source.user.projectV2.fields.nodes | Where-Object name -eq 'Status'
+$statusNames = @($sourceStatus.options.name)
 $options = foreach ($name in $statusNames) {
-    $existing = $status.options | Where-Object { $_.name -ieq $name -or ($name -eq 'Backlog' -and $_.name -eq 'Todo') }
-    $sourceName = if ($name -eq 'Feedback') { 'Mikaela Feedback' } else { $name }
-    $sourceOption = ($source.user.projectV2.fields.nodes | Where-Object name -eq 'Status').options | Where-Object name -eq $sourceName
+    $existing = $status.options | Where-Object { $_.name -ieq $name -or ($name -eq 'Backlog' -and $_.name -eq 'Todo') -or ($name -eq 'Mikaela Feedback' -and $_.name -eq 'Feedback') }
+    $sourceOption = $sourceStatus.options | Where-Object name -eq $name
     $option = @{ name = $name; color = $sourceOption.color; description = [string]$sourceOption.description }
     if ($existing) { $option.id = $existing.id }
     $option
@@ -39,26 +39,25 @@ foreach ($name in @('Priority', 'Size', 'Estimate', 'Iteration', 'Start date', '
 $currentFields = Graph 'query { node(id:"PVT_kwHOAFPpsc4BwQ4B") { ... on ProjectV2 { fields(first:50) { nodes { ... on ProjectV2Field { id name } ... on ProjectV2SingleSelectField { id name } ... on ProjectV2IterationField { id name } } } } } }'
 $viewMutation = 'mutation($input:CreateProjectV2ViewInput!) { createProjectV2View(input:$input) { projectV2View { id name } } }'
 $existingViews = @($target.node.views.nodes)
-foreach ($view in @(
-    @{ name='Board'; layout='BOARD_LAYOUT'; filter='' },
-    @{ name='Backlog'; layout='TABLE_LAYOUT'; filter='' },
-    @{ name='Current iteration'; layout='BOARD_LAYOUT'; filter='iteration:@current' },
-    @{ name='Roadmap'; layout='ROADMAP_LAYOUT'; filter='' },
-    @{ name='My items'; layout='TABLE_LAYOUT'; filter='assignee:@me' }
-)) {
-    $existing = $existingViews | Where-Object name -eq $view.name
-    if (-not $existing -and $view.name -eq 'Board') { $existing = $existingViews | Where-Object name -eq 'View 1' }
+foreach ($view in ($source.user.projectV2.views.nodes | Sort-Object number)) {
+    $existing = $existingViews | Where-Object number -eq $view.number
+    if ($existing -and $existing.name -ne $view.name) {
+        $null = Graph 'mutation($input:UpdateProjectV2ViewInput!) { updateProjectV2View(input:$input) { projectV2View { id } } }' @{input=@{viewId=$existing.id; name="Matching layout $($view.number)"}}
+    }
+}
+foreach ($view in ($source.user.projectV2.views.nodes | Sort-Object number)) {
+    $existing = $existingViews | Where-Object number -eq $view.number
     if ($existing) { $viewId = $existing.id }
     else {
         $created = Graph $viewMutation @{ input = @{ projectId = $projectId; name = $view.name; layout = $view.layout } }
         $viewId = $created.createProjectV2View.projectV2View.id
     }
-    $referenceView = $source.user.projectV2.views.nodes | Where-Object name -eq $view.name
+    $referenceView = $view
     $visibleFields = @($referenceView.fields.nodes | ForEach-Object {
         $fieldName = $_.name
         ($currentFields.node.fields.nodes | Where-Object name -eq $fieldName).id
     })
-    $viewInput = @{ viewId=$viewId; name=$view.name; layout=$view.layout; filter=$view.filter }
+    $viewInput = @{ viewId=$viewId; name=$view.name; layout=$view.layout; filter=[string]$view.filter }
     if ($view.layout -ne 'ROADMAP_LAYOUT') { $viewInput.configuration = @{visibleFieldIds=$visibleFields} }
     $null = Graph 'mutation($input:UpdateProjectV2ViewInput!) { updateProjectV2View(input:$input) { projectV2View { id name } } }' @{ input = $viewInput }
     Write-Output "Configured view: $($view.name)"

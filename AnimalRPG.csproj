@@ -1,0 +1,12 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Core/**/*.cs;Checks/**/*.cs" />
+    <ProjectReference Include="Core/AnimalRPG.Core.csproj" />
+  </ItemGroup>
+</Project>

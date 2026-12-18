@@ -1,0 +1,44 @@
+name: PR Build
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Godot and check lineage
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build C# solution
+        run: dotnet build AnimalRPG.sln --configuration Debug
+      - name: Check character and inheritance rules
+        run: dotnet run --project Checks/AnimalRPG.Checks.csproj --no-build
+      - name: Validate development backlog and dependencies
+        shell: pwsh
+        run: ./tools/Sync-DevelopmentBoard.ps1
+      - name: Download portable Godot .NET
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path .tools -Force | Out-Null
+          Invoke-WebRequest 'https://downloads.godotengine.org/?flavor=stable&platform=windows.64&slug=mono_win64.zip&version=4.8' -OutFile .tools/godot.zip
+          Expand-Archive .tools/godot.zip .tools/godot
+      - name: Check Godot scene and local save round trip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+          $engine = Get-ChildItem .tools/godot -Recurse -Filter '*_console.exe' | Select-Object -First 1
+          if (-not $engine) { throw 'Godot .NET executable not found.' }
+          & $engine.FullName --headless --log-file artifacts/godot-smoke.log --path . -- --smoke-test
+          if ($LASTEXITCODE -ne 0) { throw 'Godot scene smoke test failed.' }
+          & $engine.FullName --headless --log-file artifacts/lineage-lab-smoke.log --path . -- --lineage-lab --smoke-test
+          if ($LASTEXITCODE -ne 0) { throw 'Lineage lab smoke test failed.' }

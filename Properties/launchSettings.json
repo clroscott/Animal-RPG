@@ -1,0 +1,25 @@
+{
+  "profiles": {
+    "Animal RPG Demo": {
+      "commandName": "Executable",
+      "executablePath": "$(ProjectDir).tools\\godot\\Godot_v4.8-stable_mono_win64\\Godot_v4.8-stable_mono_win64.exe",
+      "commandLineArgs": "--path .",
+      "workingDirectory": "$(ProjectDir)",
+      "nativeDebugging": false
+    },
+    "Lineage Lab (development)": {
+      "commandName": "Executable",
+      "executablePath": "$(ProjectDir).tools\\godot\\Godot_v4.8-stable_mono_win64\\Godot_v4.8-stable_mono_win64.exe",
+      "commandLineArgs": "--path . -- --lineage-lab",
+      "workingDirectory": "$(ProjectDir)",
+      "nativeDebugging": false
+    },
+    "Godot Editor": {
+      "commandName": "Executable",
+      "executablePath": "$(ProjectDir).tools\\godot\\Godot_v4.8-stable_mono_win64\\Godot_v4.8-stable_mono_win64.exe",
+      "commandLineArgs": "--editor --path .",
+      "workingDirectory": "$(ProjectDir)",
+      "nativeDebugging": false
+    }
+  }
+}

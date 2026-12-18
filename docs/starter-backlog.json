@@ -1,0 +1,47 @@
+[
+  {
+    "title": "Review the founder and heir character creator",
+    "status": "Testing/Review", "priority": "P1", "size": "M",
+    "body": "The first Godot C# experiment is implemented. Try broad ancestry sliders, the 2D blend field, independent physical adaptations, random founders, generated children, limited heir edits, reduced inherited proficiency and local saves. Collect player feedback before treating numerical limits or placeholder silhouettes as final. Source: README.md and docs/session-decisions.md. Acceptance: record which controls feel useful, confusing or missing and choose the next creator improvements."
+  },
+  {
+    "title": "Build a small hex-grid combat prototype",
+    "status": "Ready", "priority": "P1", "size": "L",
+    "body": "Create a small tactical scene using the character model. Explore individual initiative, movement and abilities; movement plus one action is a prototype candidate, not a fixed rule. Include terrain that makes physical adaptations useful. Start with a solo protagonist and support adding generated companions later. Keep rescue rules, exact action economy, balancing and final art open. Acceptance: one playable encounter with a clear turn sequence and observable terrain/adaptation differences."
+  },
+  {
+    "title": "Prototype generated companion recruitment",
+    "status": "Backlog", "priority": "P1", "size": "M",
+    "body": "Generate recruitable characters with distinct appearances, abilities, personality and motivations. Show combat abilities when recruiting, while motives, honesty and loyalty can emerge through shared experiences. Preserve the distinction between generated companions and authored key NPCs. Do not assume a training system or settle NPC mutation capabilities. Acceptance: recruit several generated companions and inspect meaningful differences."
+  },
+  {
+    "title": "Explore travel and settlement interactions",
+    "status": "Planned", "priority": "P2", "size": "L",
+    "body": "Test a mix of direct town exploration and menu interactions alongside travel between settlements. Include opportunities for recruitment and resource management. Starting location should reflect the current protagonist's ancestry, including mixed ancestry; the exact selection rule and later routing stay open. Acceptance: compare a small journey and settlement interaction flow before selecting the production format."
+  },
+  {
+    "title": "Prototype lifetime mutation opportunities",
+    "status": "Backlog", "priority": "P1", "size": "M",
+    "body": "Explore physical evolution during a character's life, separate from class/skill and equipment progression. Combine potential random offers with limited player choice; possible sources include travel events, environments, items and boss rewards. A mutant's animal ancestry must not hard-lock physical adaptations. Acceptance: acquire a visible mutation during play and carry its effects into an heir preview. Specific sources, costs and rates remain provisional."
+  },
+  {
+    "title": "Playtest inheritance and limited heir customization",
+    "status": "Backlog", "priority": "P1", "size": "M",
+    "body": "Evaluate biological inheritance, variation, limited mechanical and cosmetic heir edits, and reduced inherited learned proficiency. The current ±14 biological variation, ±8 customization, three candidates and 45–70% skill retention are test values. Do not introduce a training requirement or a direct asexual penalty. Keep partner benefits, offspring quantity/timing, no-heir fallback, heirlooms and run/world persistence open for later integration. Acceptance: compare several generations and document useful progression without incentivizing unwanted deaths."
+  },
+  {
+    "title": "Develop replaceable art for mutant characters",
+    "status": "Backlog", "priority": "P1", "size": "L",
+    "body": "Explore coherent animal hybrids across broad body/ancestry controls, including feathered, membrane and mixed wing-arms able to manipulate weapons. Use Rito only as functional inspiration; create original proportions, silhouettes and movement. Compare pixel art and other styles while preserving artist-created asset replacement. Acceptance: demonstrate a few clearly distinct hybrid concepts and one animation approach without coupling game rules to image dimensions."
+  },
+  {
+    "title": "Develop the shared threat and kingdom campaign",
+    "status": "Future Ideas", "priority": "P2", "size": "L",
+    "body": "Develop an original shared threat motivating approximately seven to nine kingdom boss stages and a final confrontation. Passing time and new leaders can explain alternate kingdom bosses across generations. Preserve the coherent authored story alongside procedural journeys; exact plot, stage order, persistence and end state remain open. Acceptance: a short campaign premise and one kingdom example, clearly distinguishing proposals from approved decisions."
+  },
+  {
+    "title": "Expand the board from the living design document",
+    "status": "Planned", "priority": "P2", "size": "M",
+    "body": "The current board is a deliberately small starter backlog. Break out remaining design/implementation areas when useful: classes and resources, relationships and travel roles, supplies, heirlooms, ageing, kingdom routing, narrative persistence, rescue possibilities and reproduction. Avoid turning illustrative examples or unresolved mechanics into requirements. Connect implementation PRs to the relevant work and keep statuses current."
+  }
+]

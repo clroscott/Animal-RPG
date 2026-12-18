@@ -1,0 +1,192 @@
+[
+  {
+    "key":"AR-001", "title":"Review the founder and heir character creator", "existingTitle":"Review the founder and heir character creator", "stage":"M0 — Reliable prototype", "status":"Testing/Review", "priority":"P1", "size":"M", "dependsOn":[],
+    "why":"The opening creator now uses biological feature hexes; its mixture vocabulary and phenotype need player feedback before more systems depend on them.", "evidence":"Scripts/CharacterCreation.cs; Scripts/BiologicalCreaturePreview.cs; docs/character-creator.md; docs/session-decisions.md",
+    "acceptance":["Try recognizable and unusual mutants using covering, anatomy and sensory feature hexes; evaluate whether the constrained mixture space offers enough control.","Record which traits visibly change the creature and identify controls or regional placement rules that confuse the player.","Review the one-time founder flow separately from the development inheritance lab; keep art and numeric limits explicitly provisional."], "boundary":"This is creator feedback, not approval of final art or starting-power budgets."
+  },
+  {
+    "key":"AR-002", "title":"Protect lineage saves from corruption and incomplete data", "stage":"M0 — Reliable prototype", "status":"Testing/Review", "priority":"P0", "size":"M", "dependsOn":[],
+    "why":"The review found silent default-character loading and direct truncation of the only save. Fixes are implemented in the current PR and need review.", "evidence":"Core/Characters.cs; Core/LineageFileStore.cs; Checks/SaveChecks.cs; Scripts/LineageLab.cs",
+    "acceptance":["Reject missing character fields, broken parent links, duplicate identities and out-of-range heir edits.","Replace saves only after validation and flush; retain and recover a previous valid copy.","Protect unsupported future-format files from fallback and overwrite; exercise the real storage path in Godot's smoke check."], "boundary":"A local-file reliability fix. No database, cloud save or new progression rules."
+  },
+  {
+    "key":"AR-003", "title":"Separate creator session transitions from Godot controls", "stage":"M0 — Reliable prototype", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-002"],
+    "why":"The new founder session isolates editing and confirmation, but the older inheritance lab still owns candidate generation and succession. Future run state should not live in widget callbacks.", "evidence":"Core/CharacterCreationSession.cs; Scripts/LineageLab.cs: Build, Refresh, ChooseHeir; Core/Characters.cs",
+    "acceptance":["Introduce a small session model for founder editing, candidate selection and limited heir editing.","Keep state transitions testable without Godot and candidate invalidation consistent after relevant changes.","Adapt the current scene without introducing a generic framework or changing gameplay rules."], "boundary":"Refactor when connecting another screen; do not build an event bus or dependency-injection platform in advance."
+  },
+  {
+    "key":"AR-004", "title":"Move experimental trait and ability definitions out of UI code", "stage":"M0 — Reliable prototype", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-003"],
+    "why":"Thresholds, trait labels, ancestry array positions and inheritance values are currently scattered through code.", "evidence":"Core/Characters.cs: Family, Feature, LineageRules; Scripts/LineageLab.cs: UpdateSummary",
+    "acceptance":["Define stable identifiers and validate authored trait/ability data at load time.","Keep physical characteristics, ancestry, culture and learned abilities conceptually separate.","Change one experimental value without editing scene-layout or drawing code, and report invalid definitions clearly."], "boundary":"Use a small Godot-resource or JSON approach after comparison; no database and no finalized ancestry formula."
+  },
+  {
+    "key":"AR-005", "title":"Make procedural runs reproducible from a seed", "stage":"M0 — Reliable prototype", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-003"],
+    "why":"The UI uses an unrecorded Random while identity generation is independent. Balancing and bug reports need reproducible content choices.", "evidence":"Scripts/LineageLab.cs: _random; Core/Characters.cs: Founder and Child",
+    "acceptance":["Persist a content seed and relevant random state or generated results.","Keep visual rerolls from changing future gameplay rewards or encounters.","Reproduce a founder, encounter and heir-offer sequence from recorded inputs without relying on identical GUIDs."], "boundary":"Start with debugging reproducibility; deterministic multiplayer and full replay recording are out of scope."
+  },
+  {
+    "key":"AR-006", "title":"Make creator controls preserve the visible character state", "stage":"M0 — Reliable prototype", "status":"Testing/Review", "priority":"P1", "size":"M", "dependsOn":[],
+    "why":"User feedback replaced family percentages with broad biological feature hexes. The new creator implements those mixtures and fixes the older lab's blend-marker renormalization defect.", "evidence":"Core/HexBlend.cs; Core/Biology.cs; Core/CharacterCreationSession.cs; Scripts/CharacterCreation.cs; Scripts/HexTraitControl.cs; Scripts/BiologicalCreaturePreview.cs; Checks/BiologyChecks.cs",
+    "acceptance":["Use one opening creator with nine independent feature hexes, percentage totals of 100 and stable mixtures when switching categories; keep heir tools in the separate development lab.","Verify mouse and keyboard input, pure corners, edge mixtures, marker round trips and a usable minimum-window layout; retain the old lab's independent values.","Confirm once into a saved biological snapshot, retain the draft on save failure, preserve v1 compatibility and keep tactical effects and production art explicitly unfinished."], "boundary":"Implemented for review. Category vocabulary and morphology rules remain prototypes; do not add individual-part editing, animal-family gates or final power budgets."
+  },
+  {
+    "key":"AR-007", "title":"Create a downloadable Windows playtest build", "stage":"M0 — Reliable prototype", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-002"],
+    "why":"The current launcher requires the Godot editor and SDK. The intended product is downloaded and needs testing outside the developer environment.", "evidence":"README.md: Run; Scripts/run.ps1; project.godot; .github/workflows/pr-build.yml",
+    "acceptance":["Pin a Windows .NET export preset and matching engine/export-template version.","Produce a versioned artifact through CI and launch it without a Godot installation or development SDK.","Verify writable saves, backup recovery and readable errors in the exported application."], "boundary":"A test build, not a public store launch or a paid distribution setup."
+  },
+  {
+    "key":"AR-008", "title":"Build a small hex-grid combat prototype", "existingTitle":"Build a small hex-grid combat prototype", "stage":"M1 — One good battle", "status":"Planned", "priority":"P1", "size":"L", "dependsOn":["AR-009","AR-010","AR-011","AR-012","AR-013","AR-014","AR-015","AR-016"],
+    "why":"Combat is the main missing gameplay pillar. This is an integration milestone, not one Ready-sized task.", "evidence":"docs/design-source.md section 7; no tactical scene or combat model exists",
+    "acceptance":["Play one encounter from a created protagonist to a clear win or loss.","Observe initiative, valid movement/attacks, enemy responses and at least one useful terrain/trait interaction.","Record pacing feedback before settling action economy, damage formulas or party cap."], "boundary":"One scene and a few actions. Do not build all kingdoms, classes or advanced rescue rules first."
+  },
+  {
+    "key":"AR-009", "title":"Implement engine-independent hex coordinates and picking", "stage":"M1 — One good battle", "status":"Ready", "priority":"P1", "size":"S", "dependsOn":[],
+    "why":"Hex geometry is the smallest next step toward playable combat and should not depend on art dimensions.", "evidence":"docs/design-source.md: hex battlefield and replaceable presentation; Core currently has no hex code",
+    "acceptance":["Represent axial/cube coordinates with neighbor and distance operations.","Round-trip world position to hex selection, including negative coordinates and boundaries.","Render/select a small board while keeping geometry tests independent of Godot."], "boundary":"Pick a consistent prototype orientation, not a final camera or sprite resolution."
+  },
+  {
+    "key":"AR-010", "title":"Add occupancy, movement validation and terrain costs", "stage":"M1 — One good battle", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-009"],
+    "why":"Movement must obey the same rules for player input, enemies and terrain adaptations.", "evidence":"No pathfinding, occupancy or terrain state exists",
+    "acceptance":["Return valid reachable hexes and a path under a configurable movement allowance.","Reject occupied, blocked and out-of-board moves without mutating combat state.","Cover variable costs, unreachable destinations and ancestry-independent adaptation modifiers."], "boundary":"Start with a small deterministic pathfinder; no elevation, weather or huge-map optimization yet."
+  },
+  {
+    "key":"AR-011", "title":"Prototype individual initiative and turn actions", "stage":"M1 — One good battle", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-009"],
+    "why":"Individual initiative is preferred, but exact timing and move/action rules remain undecided.", "evidence":"docs/design-source.md: Tactical gameplay and travel",
+    "acceptance":["Expose the current actor and a stable initiative tie-breaker.","Try configurable movement plus an action, with a wait/end-turn option.","Reject actions outside the actor's turn and keep future action-economy alternatives replaceable."], "boundary":"No final speed formula, universal ability resource or permanent move-plus-one-action commitment."
+  },
+  {
+    "key":"AR-012", "title":"Implement combatant state and validated attack commands", "stage":"M1 — One good battle", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-011"],
+    "why":"Combat needs health, targeting and outcomes; these are separate from persistent ancestry values.", "evidence":"Core/Characters.cs has character traits and skills but no battle state",
+    "acceptance":["Separate encounter health, position and action state from persistent character data.","Validate actor, target, range and resource conditions before applying damage.","Resolve defeat and encounter completion without duplicate rewards or acting defeated combatants."], "boundary":"Use a few explicit prototype actions. Critical-hit tables, advanced statuses and final death/rescue rules stay open."
+  },
+  {
+    "key":"AR-013", "title":"Show tactical intent and explain action results", "stage":"M1 — One good battle", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-010","AR-011","AR-012"],
+    "why":"The player must understand valid choices before numerical balance is meaningful.", "evidence":"Only the creator scene exists; docs seek deliberate tactical choices",
+    "acceptance":["Select a combatant and preview reachable tiles, path and valid targets.","Display whose turn it is and why a requested action is unavailable.","Show concise action results and retain a usable keyboard path at supported window sizes."], "boundary":"Keep visuals replaceable and avoid exposing implementation details in the player flow."
+  },
+  {
+    "key":"AR-014", "title":"Add a simple enemy using the same combat rules", "stage":"M1 — One good battle", "status":"Backlog", "priority":"P1", "size":"S", "dependsOn":["AR-010","AR-012"],
+    "why":"A playable battle needs opposition without building a large AI framework.", "evidence":"No enemy behavior or command application exists",
+    "acceptance":["Choose from legal moves and attacks using the same validation as the player.","Handle unreachable targets and empty target sets by ending the turn safely.","Reproduce decisions for a fixed encounter state and seed."], "boundary":"A clear baseline opponent, not behavior trees, tactical planners or difficulty tiers."
+  },
+  {
+    "key":"AR-015", "title":"Test physical adaptations against battlefield terrain", "stage":"M1 — One good battle", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-010","AR-012"],
+    "why":"Mutant physical traits need useful consequences beyond the creature portrait.", "evidence":"Feature.Flight and Feature.Water currently only change preview/descriptors",
+    "acceptance":["Compare ordinary, water-adapted and flight-adapted characters on one terrain layout.","Apply capabilities through shared traversal/action rules, without requiring matching animal ancestry.","Explain each terrain advantage and keep the capability thresholds configurable."], "boundary":"Do not let flight automatically remove all tactical constraints; values and costs remain experiments."
+  },
+  {
+    "key":"AR-016", "title":"Author one encounter and a small boss variant", "stage":"M1 — One good battle", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-013","AR-014","AR-015"],
+    "why":"One authored challenge gives the combat prototype a purpose and tests variable encounters without a full campaign.", "evidence":"docs/design-source.md: alternative kingdom bosses and coherent narrative",
+    "acceptance":["Load a small encounter definition with deployment and a clear objective.","Run an ordinary encounter and one distinct boss/champion variant.","Restart/retest without stale state or repeated victory rewards."], "boundary":"Boss defeat need not imply killing or conquest. No nine-kingdom content commitment."
+  },
+  {
+    "key":"AR-017", "title":"Prototype generated companion recruitment", "existingTitle":"Prototype generated companion recruitment", "stage":"M2 — A short journey", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-004","AR-005","AR-012"],
+    "why":"The player starts alone and recruits generated characters; generation needs to work beyond the founder lab.", "evidence":"docs/session-decisions.md; Character currently lacks companion personality and motivation data",
+    "acceptance":["Generate distinct recruitable characters from weighted regional definitions.","Show useful combat information while keeping motives and honesty discoverable later.","Recruit into a roster without changing the identity of the player's lineage."], "boundary":"Share useful character data, but do not assume every companion has the protagonist's mutation capabilities."
+  },
+  {
+    "key":"AR-018", "title":"Separate the travelling roster from combat selection", "stage":"M2 — A short journey", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-017"],
+    "why":"Reserve companions and travel roles require a roster that is not identical to the active tactical party.", "evidence":"docs/design-source.md: Travelling party versus combat party",
+    "acceptance":["Recruit, inspect and select a smaller active party from the travelling roster.","Enforce unique character IDs and configurable capacities, with the protagonist-count rule explicit in the prototype.","Persist selections safely and reject selecting unavailable companions."], "boundary":"Approximately four combatants is provisional. Capacity upgrades and reserve risks are not settled here."
+  },
+  {
+    "key":"AR-019", "title":"Explore travel and settlement interactions", "existingTitle":"Explore travel and settlement interactions", "stage":"M2 — A short journey", "status":"Planned", "priority":"P1", "size":"M", "dependsOn":["AR-016","AR-018"],
+    "why":"Recruitment and battles need to belong to a journey, but the world-map and town presentation are still open.", "evidence":"docs/design-source.md: Travel and settlements; docs/session-decisions.md",
+    "acceptance":["Connect one settlement, a route choice and an encounter.","Compare a simple explorable location with menu-based activities where each helps.","Return from an encounter with the expected roster and persistent character changes."], "boundary":"A small format experiment, not a seamless overworld or a fixed worldwide route."
+  },
+  {
+    "key":"AR-020", "title":"Test a small travel resource loop", "stage":"M2 — A short journey", "status":"Planned", "priority":"P2", "size":"M", "dependsOn":["AR-019"],
+    "why":"Larger travelling parties should create interesting costs, but economy and upkeep are not specified.", "evidence":"docs/design-source.md: travelling supplies, wealth, condition and morale",
+    "acceptance":["Prototype one or two clearly explained travel costs and a resupply opportunity.","Compare a small and larger roster without creating an unavoidable failure from ancestry alone.","Record whether the choices add decisions or only bookkeeping."], "boundary":"Food, fatigue, durability, currency and morale are candidates; do not implement all resources by default."
+  },
+  {
+    "key":"AR-021", "title":"Build one contextual non-combat resolution example", "stage":"M2 — A short journey", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-017","AR-019"],
+    "why":"Navigation or negotiation should combine individual competence and relevant circumstances, not ancestry alone.", "evidence":"docs/design-source.md: Contextual modifiers and shared resolution model",
+    "acceptance":["Resolve one travel or social event from skill plus explicitly relevant modifiers.","Demonstrate a skilled non-aquatic navigator outperforming a less skilled aquatic character in suitable conditions.","Separate willingness from competence and display a useful outcome explanation."], "boundary":"One clear resolver before a generic rules engine. Exact random/deterministic formulas remain experiments."
+  },
+  {
+    "key":"AR-022", "title":"Let generated companion motives affect journey events", "stage":"M2 — A short journey", "status":"Planned", "priority":"P2", "size":"M", "dependsOn":["AR-017","AR-021"],
+    "why":"Companions should become memorable through generated personalities and shared events.", "evidence":"docs/design-source.md: loyalty to people, lineage, factions and personal interests",
+    "acceptance":["Give a companion a motivation that changes an authored event response.","Reveal relationship information with qualitative labels and appropriate uncertainty.","Prototype departure or refusal with a clear cause rather than an unexplained random penalty."], "boundary":"No universal exact loyalty meter or ancestry-wide moral stereotypes."
+  },
+  {
+    "key":"AR-023", "title":"Assign travelling roles independently of class", "stage":"M2 — A short journey", "status":"Planned", "priority":"P2", "size":"M", "dependsOn":["AR-018","AR-021"],
+    "why":"The protector, navigator and other travelling responsibilities are a distinctive party system.", "evidence":"docs/design-source.md: Travelling party roles",
+    "acceptance":["Assign one companion per role and at most one role per companion, allowing vacancies and unassigned companions.","Use relevant competence and willingness for at least one role-driven event.","Handle death/departure without a dangling assignment."], "boundary":"Partner assignment does not imply consent or offspring. Do not add unapproved scout/quartermaster/medic roles as requirements."
+  },
+  {
+    "key":"AR-024", "title":"Prototype lifetime mutation opportunities", "existingTitle":"Prototype lifetime mutation opportunities", "stage":"M3 — The lineage loop", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-015","AR-019"],
+    "why":"The core fantasy includes evolving during a life, not only randomizing the next generation.", "evidence":"LineageRules currently mutates children only; docs/design-source.md: Evolution and progression",
+    "acceptance":["Offer a small set of mutation opportunities through one journey source.","Allow some player influence within random variation, then show a physical and tactical effect.","Carry the resulting biology into an heir preview without coupling it to class or gear."], "boundary":"Sources, tradeoffs and acquisition costs are provisional. No ancestry gate or invented universal mutation currency."
+  },
+  {
+    "key":"AR-025", "title":"Connect actual death to heir selection and a new run", "stage":"M3 — The lineage loop", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-003","AR-016","AR-019","AR-024"],
+    "why":"The current successor button is a lab simulation, not the roguelite's death/run loop.", "evidence":"Scripts/LineageLab.cs: ChooseHeir; docs/design-source.md: Death and run structure",
+    "acceptance":["Separate encounter defeat, rescue opportunity and actual protagonist death.","Start a new run at stage one with a valid descendant and an ancestry-appropriate prototype start rule.","Handle early death with no available heir through an explicitly provisional continuation path, and save the transition safely."], "boundary":"Keep rescue timing, fallback lore and exact world persistence open. Do not add consequence-free retirement."
+  },
+  {
+    "key":"AR-026", "title":"Playtest inheritance and limited heir customization", "existingTitle":"Playtest inheritance and limited heir customization", "stage":"M3 — The lineage loop", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-024","AR-025","AR-029"],
+    "why":"Repeated skill retention currently only reduces skills, and the lab has no within-life growth. Balance needs the real loop before changing percentages.", "evidence":"Core/Characters.cs: Child; docs/session-decisions.md: inherited proficiency and limited edits",
+    "acceptance":["Compare several complete lifetimes with biological changes, reduced inherited skills and limited heir edits.","Distinguish loss, persistent progress and new build opportunities in player feedback.","Check for both runaway power and monotonically weaker descendants without making intentional death optimal."], "boundary":"No direct asexual penalty, training requirement or universal rule that every starting character lacks strong traits."
+  },
+  {
+    "key":"AR-027", "title":"Explore heir availability, partner benefits and solo continuation", "stage":"M3 — The lineage loop", "status":"Planned", "priority":"P2", "size":"L", "dependsOn":["AR-022","AR-025"],
+    "why":"The lab generates three children on demand; reproduction timing, variety and partner benefits remain design work.", "evidence":"docs/design-source.md: Lineage and reproduction, heir availability and no-heir fallback",
+    "acceptance":["Compare a small number of explicit reproduction/availability alternatives in the running prototype.","Ensure partner willingness and benefits are distinct from role assignment.","Keep solo continuation playable without a direct stat debuff and explain the available heir choices."], "boundary":"Do not finalize offspring counts, compatibility, reproduction timing or fallback lore in a technical implementation ticket."
+  },
+  {
+    "key":"AR-028", "title":"Prototype selective heirloom inheritance", "stage":"M3 — The lineage loop", "status":"Planned", "priority":"P2", "size":"M", "dependsOn":["AR-025","AR-029"],
+    "why":"Selected inherited items are the concrete equipment-persistence direction, unlike a fully inherited inventory.", "evidence":"docs/design-source.md: Item inheritance and heirloom slots",
+    "acceptance":["Mark eligible prototype items for inheritance under a configurable slot limit.","Transfer selected item instances once across succession with no duplication.","Make the tradeoff understandable and record feedback on slot unlocks and transfer timing."], "boundary":"No assumed estate, headquarters, universal inventory carryover or finalized slot count."
+  },
+  {
+    "key":"AR-029", "title":"Test level-free learned abilities and equipment progression", "stage":"M3 — The lineage loop", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-012","AR-019"],
+    "why":"There is no implemented within-life learned/equipment progression to complement mutation and inherited proficiency.", "evidence":"Character.Skills; docs/design-source.md sections 4, 6 and Evolution and progression",
+    "acceptance":["Gain a learned ability or proficiency improvement and one gear change through play.","Separate learned, biological and equipment contributions when resolving an action.","Try a small class/ability definition with its own resource behavior, without explicit traditional character levels."], "boundary":"No training mechanic or fixed class/subclass roster is introduced by assumption."
+  },
+  {
+    "key":"AR-030", "title":"Define time and persistent world state across generations", "stage":"M4 — Depth after the loop", "status":"Planned", "priority":"P2", "size":"L", "dependsOn":["AR-022","AR-025","AR-032"],
+    "why":"New leaders and ageing companions must coexist with restarted kingdom-stage progress.", "evidence":"docs/design-source.md: ageing, inherited reputation, alternate rulers and narrative persistence",
+    "acceptance":["Write a persistence/reset matrix for run progress, NPCs, reputation, companions and discoveries.","Demonstrate one generational transition with a changed leader and remembered family consequence.","Keep individual reputation distinct from inherited family influence."], "boundary":"Timescales, lifespans and ruler selection are open. No fixed years-per-run or companion death count."
+  },
+  {
+    "key":"AR-031", "title":"Develop replaceable art for mutant characters", "existingTitle":"Develop replaceable art for mutant characters", "stage":"M0 — Reliable prototype", "status":"Backlog", "priority":"P1", "size":"L", "dependsOn":["AR-001"],
+    "why":"Continuous hybrid appearance plus equipment is a major production risk; test a small visual pipeline early.", "evidence":"Scripts/CreaturePreview.cs; docs/design-source.md: Presentation and asset flexibility",
+    "acceptance":["Compare a few original hybrid concepts and one reusable animation/equipment approach.","Demonstrate feathered, membrane and mixed weapon-capable wing-arms without extra back wings.","Replace the preview rendering without rewriting ancestry, hex coordinates or combat rules."], "boundary":"Pixel art is provisional. Preserve commissioned-art replacement; do not commission or generate the full animal roster yet."
+  },
+  {
+    "key":"AR-032", "title":"Develop the shared threat and kingdom campaign", "existingTitle":"Develop the shared threat and kingdom campaign", "stage":"M4 — Depth after the loop", "status":"Planned", "priority":"P2", "size":"M", "dependsOn":[],
+    "why":"A short authored premise can guide encounter meaning without delaying the first battle.", "evidence":"docs/session-decisions.md: shared threat; docs/design-source.md: campaign objective",
+    "acceptance":["Draft a short original shared-threat premise and the reason kingdom bosses must be confronted.","Show one kingdom example with more than one possible leader across generations.","Keep the final antagonist, campaign ending and detailed kingdom roster explicitly proposed until selected."], "boundary":"Approximately seven to nine stages is a working scope, not a requirement to author them all before playtesting."
+  },
+  {
+    "key":"AR-033", "title":"Prototype ancestry-dependent starts and kingdom routing", "stage":"M4 — Depth after the loop", "status":"Planned", "priority":"P2", "size":"L", "dependsOn":["AR-019","AR-025","AR-032"],
+    "why":"Stage one means the first stage, not a single fixed kingdom; mixed ancestry and outsider companions need coherent access.", "evidence":"docs/design-source.md: corrected starting-location rule and generational belonging",
+    "acceptance":["Try a transparent starting-location choice for mixed ancestry without an invented 50% identity threshold.","Keep cultural affiliation separate from physical ancestry and appearance.","Ensure a descendant's start and companion escort cannot make the run impossible solely from party ancestry."], "boundary":"Later routing and hostile-border rules remain design experiments, not a complete political simulation."
+  },
+  {
+    "key":"AR-034", "title":"Author conditional events and encounter variants as data", "stage":"M4 — Depth after the loop", "status":"Planned", "priority":"P2", "size":"L", "dependsOn":["AR-004","AR-016","AR-021","AR-032"],
+    "why":"Authored story and procedural journeys need validated conditions and consequences rather than scattered UI branches.", "evidence":"docs/design-source.md: Narrative consistency and roguelite integration",
+    "acceptance":["Define one event with conditions, choices and explicit state changes.","Let a companion role or social outcome change an encounter's starting situation.","Validate references and fail clearly for invalid data without corrupting a run."], "boundary":"A small content format after actual events exist; no visual quest editor or generalized scripting language yet."
+  },
+  {
+    "key":"AR-035", "title":"Playtest the complete small roguelite loop", "stage":"M3 — The lineage loop", "status":"Planned", "priority":"P1", "size":"M", "dependsOn":["AR-007","AR-018","AR-019","AR-024","AR-025","AR-029"],
+    "why":"The key product question is whether a mutant journey with tactical combat and succession is enjoyable together.", "evidence":"No integrated play session exists; docs/design-source.md vision",
+    "acceptance":["A tester can create, travel, recruit, fight, develop and continue as an heir in a downloadable build.","Save/load preserves the expected run and lineage, and bug reports include a reproducible seed/build.","Review tension, pacing, mutation choices and loss versus progress before expanding content."], "boundary":"No fixed run length, giant campaign or polished production art required for this gate."
+  },
+  {
+    "key":"AR-036", "title":"Finish BudgetApp browser-only project grouping", "stage":"M0 — Reliable prototype", "status":"Blocked", "priority":"P2", "size":"S", "dependsOn":[],
+    "why":"API configuration is matched, but the previous authenticated native-browser activation failed and the in-app browser was signed out.", "evidence":"docs/github-setup.md: remaining browser-only adjustments",
+    "acceptance":["Match Backlog grouping by Status and Current iteration grouping by Priority.","Compare Roadmap visible fields and timeline controls against BudgetApp.","Keep project privacy and all existing work intact, then remove the documented exception."], "boundary":"A maintenance blocker only; it must not block game implementation or require new approvals during this planning pass."
+  },
+  {
+    "key":"AR-037", "title":"Expand the board from the living design document", "existingTitle":"Expand the board from the living design document", "stage":"M0 — Reliable prototype", "status":"Done", "priority":"P2", "size":"M", "dependsOn":[],
+    "why":"The original nine drafts were broad placeholders without actionable dependency order or review evidence.", "evidence":"docs/development-plan.md; docs/development-backlog.json; docs/code-review-2026-12-18.md",
+    "acceptance":["Publish a source-controlled plan with stable task keys, dependencies, priorities and acceptance criteria.","Reconcile existing drafts without duplicates or unrelated status changes.","Distinguish implemented work, code defects, experiments and deferred design decisions."], "boundary":"Done means this planning/review deliverable is produced, not that the game features are built."
+  },
+  {
+    "key":"AR-038", "title":"Keep the build and release toolchain current", "stage":"M4 — Depth after the loop", "status":"Backlog", "priority":"P2", "size":"S", "dependsOn":[],
+    "why":"The hosted checks pass but warn that v4 Actions use deprecated Node 20 and are forced onto Node 24.", "evidence":"PR #1 GitHub Actions annotations; .github/workflows/pr-build.yml; .github/dependabot.yml",
+    "acceptance":["Update Actions to supported releases after checking their compatibility.","Keep engine, SDK and export templates aligned and retain read-only workflow permissions.","Run the same meaningful rule, storage, scene and dependency checks on the supported toolchain."], "boundary":"Maintenance should not displace the playable-loop work while checks remain healthy."
+  }
+]

@@ -20,7 +20,7 @@ The project remains private and is linked to `clroscott/Animal-RPG`.
 
 - Status: Feedback, Future Ideas, Planned, Backlog, Ready, In progress, Blocked, Testing/Review, Done. BudgetApp's person-specific feedback label is generalized for the game.
 - Fields: Priority (P0/P1/P2), Size (XS/S/M/L/XL), Estimate, Iteration, Start date, Target date, plus the standard built-ins.
-- Views: Board, Backlog, Current iteration (`iteration:@current`), Roadmap, My items (`assignee:@me`).
+- Views: Board, Backlog, Current iteration (`iteration:@current`), Roadmap, My items (`assignee:@me`). Visible fields are mapped from BudgetApp by name to the game's own field IDs on supported layouts; GitHub does not support updating visible fields on Roadmap views. BudgetApp-specific custom grouping is not copied by the API, which exposes layout, filters and visible-field configuration for updates.
 - The two-week iteration field has no scheduled iterations, matching the source's lack of upcoming iterations. No sprint commitments or delivery dates were invented.
 - The six existing enabled workflows match BudgetApp by name: auto-add sub-issues, auto-close issue, item added, item closed, pull request linked, pull request merged. Existing Todo was renamed to Backlog while preserving its option ID so item-added automation can keep its target. Workflow-specific behavior beyond the exposed configuration has not been changed.
 

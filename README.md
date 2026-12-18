@@ -4,7 +4,21 @@ The first runnable experiment for an original 2D tactical roguelite about an evo
 
 ## Run
 
-The portable .NET editor is available locally under `.tools/godot` (ignored by Git). From this folder:
+### Visual Studio
+
+1. Open `AnimalRPG.sln` in Visual Studio 2026 (with .NET desktop development support).
+2. Right-click the **AnimalRPG** project and choose **Set as Startup Project**.
+3. Select **Animal RPG Demo** beside the green Run button and press **F5**, or **Ctrl+F5** to run without debugging.
+
+The checked-in launch profile builds the C# project and starts the portable Godot executable in the project folder. The game appears in its own window. Select **Godot Editor** instead to open the scene editor. Neither profile uses the PowerShell launcher.
+
+The profiles use the Godot 4.8 .NET editor already extracted under `.tools/godot` (ignored by Git). On another machine, extract the matching editor there or update `Properties/launchSettings.json` to its location. The project requires the .NET 10 SDK.
+
+### Godot editor or command line
+
+Alternatively, import `project.godot` into the **.NET edition** of Godot, build the C# project, then press F5 to run.
+
+The optional PowerShell helper, when scripts are permitted, runs from this folder:
 
 ```powershell
 ./scripts/run.ps1
@@ -16,7 +30,14 @@ To work in the Godot editor:
 ./scripts/run.ps1 -Mode Editor
 ```
 
-Alternatively, import `project.godot` into the **.NET edition** of Godot, build the C# project, then press F6/F5 to run. The project requires the .NET 10 SDK. On a new machine, download the editor from https://godotengine.org/download/windows/ and extract it under `.tools/godot`, or pass `-GodotPath 'C:/path/to/Godot_console.exe'` to the script.
+If Windows blocks `.ps1` files, use the Visual Studio profiles above or run these native commands in PowerShell:
+
+```powershell
+dotnet build AnimalRPG.csproj
+& ".\.tools\godot\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64.exe" --path .
+```
+
+On a new machine, download the .NET editor from https://godotengine.org/download/windows/. The optional helper also accepts `-GodotPath 'C:/path/to/Godot_console.exe'`.
 
 ## Try this
 

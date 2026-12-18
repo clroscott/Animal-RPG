@@ -14,7 +14,7 @@ public partial class BlendPad : Control
         CustomMinimumSize = new Vector2(0, 200);
         FocusMode = FocusModeEnum.All;
         MouseDefaultCursorShape = CursorShape.Cross;
-        TooltipText = "Left/right blends the two selected ancestries. Up/down changes build. Arrow keys also work.";
+        TooltipText = "Right increases the horizontal ancestry. Up increases the vertical ancestry. Arrow keys also work.";
         Resized += QueueRedraw;
     }
 
@@ -26,7 +26,11 @@ public partial class BlendPad : Control
             if (b.Pressed) { GrabFocus(); Pick(b.Position); }
             AcceptEvent();
         }
-        if (e is InputEventMouseMotion m && _dragging) { Pick(m.Position); AcceptEvent(); }
+        if (e is InputEventMouseMotion m && _dragging)
+        {
+            if ((m.ButtonMask & MouseButtonMask.Left) == 0) _dragging = false;
+            else { Pick(m.Position); AcceptEvent(); }
+        }
         if (e is InputEventKey k && k.Pressed)
         {
             var delta = k.Keycode switch
@@ -45,6 +49,7 @@ public partial class BlendPad : Control
     private void Pick(Vector2 p)
     {
         var inner = new Rect2(12, 12, Size.X - 24, Size.Y - 24);
+        if (inner.Size.X <= 0 || inner.Size.Y <= 0) return;
         var s = ((p - inner.Position) / inner.Size).Clamp(Vector2.Zero, Vector2.One);
         Changed?.Invoke(s.X, s.Y);
         QueueRedraw();

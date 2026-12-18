@@ -27,11 +27,12 @@ var loaded = LineageSave.FromJson(save.ToJson());
 Check(loaded.ToJson() == save.ToJson(), "Save round trip preserves ancestry and customization limits");
 Check(loaded.CustomizationBaseline!.Features[0] == baseline.Features[0], "Save preserves original customization baseline");
 Reject("{}", "Incomplete save");
-try { LineageSave.FromJson(save.ToJson().Replace("\"Version\": 1", "\"Version\": 999")); throw new Exception("FAIL: Future save version"); }
+try { LineageSave.FromJson(save.ToJson().Replace($"\"Version\": {LineageSave.CurrentVersion}", "\"Version\": 999")); throw new Exception("FAIL: Future save version"); }
 catch (NotSupportedException) { }
 var malformed = new LineageSave { Current = new Character { Affinities = [1, 2] } };
 Reject(malformed.ToJson(), "Malformed ancestry");
 SaveChecks.Run(save);
+BiologyChecks.Run();
 Console.WriteLine("PASS: 500 inheritance samples, mutant freedom, adjustment bounds, parent isolation, strict save validation, atomic save/backup recovery and future-version preservation.");
 
 static void Check(bool pass, string name) { if (!pass) throw new Exception("FAIL: " + name); }

@@ -6,7 +6,7 @@ This is an implementation proposal based on the supplied design v0.14, the subse
 
 ## What exists
 
-The runnable Godot C# lab has nine independent ancestry influences, five physical controls, a procedural silhouette, founder generation, child previews, limited heir edits, partial skill inheritance and local saves. Core character rules are already independent of Godot; keep that separation. Build, rule checks, dependency review and a Godot interaction smoke check run on PRs.
+The opening Godot C# scene now has nine biological feature hexes, a replaceable procedural preview, random generation and one-time founder confirmation with local persistence. The separate development lab retains the earlier ancestry controls, child previews, limited heir edits and partial skill inheritance. Core character rules and the founder session are independent of Godot. Build, rule checks, dependency review and both scene smoke checks run on PRs. See [creator notes](character-creator.md) for the current model and its limitations.
 
 There is no tactical board, combat state, enemy behavior, generated recruitment, travel, actual death/run transition or within-life progression. Current flight/water labels are descriptors, not playable capabilities. The old board's broad combat card therefore should not be a single Ready task.
 
@@ -20,7 +20,7 @@ The current source is on draft PR #1. Testing/Review means implemented or availa
 | P1 | Needed to test the core experience or address a major feasibility risk | Creator coherence, hex combat, generated party, lifetime development, succession, original replaceable art, Windows playtest build |
 | P2 | Adds depth, production scale or maintenance after a useful prototype exists | Richer relationships, reproduction detail, heirlooms, ageing, broad campaign content and tooling |
 
-Only two implementation cards start Ready: **AR-006 creator coherence** and **AR-009 hex coordinates/picking**. Finish one small playable result at a time. Start with AR-009 for the next gameplay increment; fix AR-006 before comparing more character builds. Review AR-002's save fix before exporting a playtest build.
+**AR-006 creator coherence** is implemented and in Testing/Review alongside AR-001's feedback. **AR-009 hex coordinates/picking** remains Ready for the next gameplay increment. Finish one small playable result at a time and review AR-002's save fix before exporting a playtest build.
 
 Most P1 cards are intentionally Backlog or Planned. High product importance does not make a task dependency-free. Relative sizes are rough scope signals, not estimates of hours or delivery promises. Do not fill the Iteration or date fields until there is a useful commitment.
 
@@ -61,7 +61,7 @@ AR-006 creator coherence, AR-007 export and AR-031 art feasibility are supportin
 
 ## Design boundaries to preserve
 
-The protagonist is a mutant lineage. Broad ancestry and physical controls can coexist without restricting flight to avian ancestry. Generated companions can share useful data without assuming the same special mutation capabilities. Culture, visible characteristics and ancestry are separate concepts.
+The protagonist is a mutant lineage. The opening creator mixes biological features; animal identity emerges from the result, without restricting flight to an avian percentage. Generated companions can share useful data without assuming the same special mutation capabilities. Culture, visible characteristics and ancestry are separate concepts.
 
 Death restarts stage progression; the new start follows the heir's ancestry. A rescue opportunity is possible, but its details remain open. The lab's child-preview button is not a voluntary-retirement design. Asexual continuation has no direct debuff, partner benefits and heir quantities remain open, and some learned proficiency can carry at reduced strength without implying a training system.
 

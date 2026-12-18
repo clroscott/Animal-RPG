@@ -1,0 +1,15 @@
+# Biological character creator
+
+The opening scene creates one founder. It uses broad feature mixtures rather than animal-family percentages: covering, frame, face, ears/crest, forelimbs, feet, tail, senses and natural features. The nine categories and their six labels are an initial vocabulary for testing, not a finalized taxonomy or power budget.
+
+Each category stores a point inside a regular hex. Corners select a pure trait; edges blend adjacent traits; the centre mixes all six equally. Continuous mean-value coordinates generate nonnegative weights and largest-remainder rounding makes the displayed percentages total 100. This two-dimensional control offers a constrained set of mixtures; it cannot express every possible combination of six independent percentages. Test whether it gives enough control before adding complexity.
+
+`Core/Biology.cs` owns the profile and category identifiers. `Core/HexBlend.cs` owns geometry and weighting. `CharacterCreationSession` owns the editable draft, validation and confirmation boundary independently of Godot. Successful persistence produces an isolated lineage snapshot; a failed save leaves the draft editable. Continue loads the saved snapshot without reopening creation controls.
+
+`BiologicalCreaturePreview` translates those mixtures into a procedural concept drawing. Frame and anatomy change proportions and silhouettes; the covering mix supplies repeatable material marks across masked regions. Percentages describe influence rather than exact pixel coverage. Wings are weapon-capable forelimbs, with feathering influenced by covering. Placement, thresholds, clothing and rendering are provisional. Senses and natural features have some visual cues but no implemented combat effects; traits such as regrowth need gameplay to demonstrate them. This renderer is replaceable and is not production art or an animation solution.
+
+Biology is deep-copied and varied during inheritance. The current numeric variation and heir-edit limits remain experiments. Older ancestry/physical arrays remain for v1 compatibility and the development lab; they do not drive the new creator. Legacy characters without biology receive only an approximate rendering fallback, without silently adding biological data to their save.
+
+Format v2 accepts complete v1 saves and validates every stored biological category, coordinate and heir baseline. The creator uses `user://character.json`; the older lab retains `user://lineage-lab.json`. Atomic replacement, backup recovery and refusal to overwrite unsupported future formats apply to both slots.
+
+Run `Scripts/run.ps1 -Mode Check` for the core checks and both scene smoke tests. For visual verification, launch Godot with `--path . -- --render-check`: this renders all 54 pure category endpoints and 20 seeded generated creatures. Inspect stderr as well as the exit code for rendering errors. `--write-preview res://artifacts/creator.png` captures the opening screen; `--preview-sample feathers` or `scales` selects representative alternatives. These development switches do not create a player save.

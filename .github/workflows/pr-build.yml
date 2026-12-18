@@ -40,3 +40,5 @@ jobs:
           if (-not $engine) { throw 'Godot .NET executable not found.' }
           & $engine.FullName --headless --log-file artifacts/godot-smoke.log --path . -- --smoke-test
           if ($LASTEXITCODE -ne 0) { throw 'Godot scene smoke test failed.' }
+          & $engine.FullName --headless --log-file artifacts/lineage-lab-smoke.log --path . -- --lineage-lab --smoke-test
+          if ($LASTEXITCODE -ne 0) { throw 'Lineage lab smoke test failed.' }

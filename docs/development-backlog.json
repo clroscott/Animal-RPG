@@ -1,8 +1,8 @@
 [
   {
     "key":"AR-001", "title":"Review the founder and heir character creator", "existingTitle":"Review the founder and heir character creator", "stage":"M0 — Reliable prototype", "status":"Testing/Review", "priority":"P1", "size":"M", "dependsOn":[],
-    "why":"The creator is implemented, but its controls and phenotype need player feedback before more systems depend on them.", "evidence":"Scripts/LineageLab.cs; Scripts/CreaturePreview.cs; docs/session-decisions.md",
-    "acceptance":["Compare slider and blend-field creation using recognizable and unusual mutant concepts.","Record which traits visibly change the creature and identify controls that confuse the player.","Keep the current art and numeric limits explicitly provisional."], "boundary":"This is creator feedback, not approval of final art or starting-power budgets."
+    "why":"The opening creator now uses biological feature hexes; its mixture vocabulary and phenotype need player feedback before more systems depend on them.", "evidence":"Scripts/CharacterCreation.cs; Scripts/BiologicalCreaturePreview.cs; docs/character-creator.md; docs/session-decisions.md",
+    "acceptance":["Try recognizable and unusual mutants using covering, anatomy and sensory feature hexes; evaluate whether the constrained mixture space offers enough control.","Record which traits visibly change the creature and identify controls or regional placement rules that confuse the player.","Review the one-time founder flow separately from the development inheritance lab; keep art and numeric limits explicitly provisional."], "boundary":"This is creator feedback, not approval of final art or starting-power budgets."
   },
   {
     "key":"AR-002", "title":"Protect lineage saves from corruption and incomplete data", "stage":"M0 — Reliable prototype", "status":"Testing/Review", "priority":"P0", "size":"M", "dependsOn":[],
@@ -11,7 +11,7 @@
   },
   {
     "key":"AR-003", "title":"Separate creator session transitions from Godot controls", "stage":"M0 — Reliable prototype", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-002"],
-    "why":"The 389-line creator controller owns editing, candidate generation, succession and rendering updates. Future run state should not live in widget callbacks.", "evidence":"Scripts/LineageLab.cs: Build, Refresh, ChooseHeir; Core/Characters.cs",
+    "why":"The new founder session isolates editing and confirmation, but the older inheritance lab still owns candidate generation and succession. Future run state should not live in widget callbacks.", "evidence":"Core/CharacterCreationSession.cs; Scripts/LineageLab.cs: Build, Refresh, ChooseHeir; Core/Characters.cs",
     "acceptance":["Introduce a small session model for founder editing, candidate selection and limited heir editing.","Keep state transitions testable without Godot and candidate invalidation consistent after relevant changes.","Adapt the current scene without introducing a generic framework or changing gameplay rules."], "boundary":"Refactor when connecting another screen; do not build an event bus or dependency-injection platform in advance."
   },
   {
@@ -25,9 +25,9 @@
     "acceptance":["Persist a content seed and relevant random state or generated results.","Keep visual rerolls from changing future gameplay rewards or encounters.","Reproduce a founder, encounter and heir-offer sequence from recorded inputs without relying on identical GUIDs."], "boundary":"Start with debugging reproducibility; deterministic multiplayer and full replay recording are out of scope."
   },
   {
-    "key":"AR-006", "title":"Make creator controls preserve the visible character state", "stage":"M0 — Reliable prototype", "status":"Ready", "priority":"P1", "size":"M", "dependsOn":[],
-    "why":"With Canine 90 and Avian 60, touching the displayed blend ratio rewrites them to 60 and 40. Vision also has no visible preview effect.", "evidence":"Scripts/LineageLab.cs: blend Changed callback and SyncPad; Scripts/CreaturePreview.cs; Scripts/BlendPad.cs",
-    "acceptance":["Clicking the existing blend marker leaves the current values unchanged; changing only build does not silently renormalize ancestry.","Show which controls affect appearance, capability descriptors or later gameplay; avoid inert or misleading preview controls.","Verify mouse, keyboard, limited-heir bounds, equal-family selection and small-window scrolling."], "boundary":"Test broad ancestry and physical controls. Do not add individual-body-part editing or hard ancestry gates."
+    "key":"AR-006", "title":"Make creator controls preserve the visible character state", "stage":"M0 — Reliable prototype", "status":"Testing/Review", "priority":"P1", "size":"M", "dependsOn":[],
+    "why":"User feedback replaced family percentages with broad biological feature hexes. The new creator implements those mixtures and fixes the older lab's blend-marker renormalization defect.", "evidence":"Core/HexBlend.cs; Core/Biology.cs; Core/CharacterCreationSession.cs; Scripts/CharacterCreation.cs; Scripts/HexTraitControl.cs; Scripts/BiologicalCreaturePreview.cs; Checks/BiologyChecks.cs",
+    "acceptance":["Use one opening creator with nine independent feature hexes, percentage totals of 100 and stable mixtures when switching categories; keep heir tools in the separate development lab.","Verify mouse and keyboard input, pure corners, edge mixtures, marker round trips and a usable minimum-window layout; retain the old lab's independent values.","Confirm once into a saved biological snapshot, retain the draft on save failure, preserve v1 compatibility and keep tactical effects and production art explicitly unfinished."], "boundary":"Implemented for review. Category vocabulary and morphology rules remain prototypes; do not add individual-part editing, animal-family gates or final power budgets."
   },
   {
     "key":"AR-007", "title":"Create a downloadable Windows playtest build", "stage":"M0 — Reliable prototype", "status":"Backlog", "priority":"P1", "size":"M", "dependsOn":["AR-002"],

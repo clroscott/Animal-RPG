@@ -30,6 +30,8 @@ try {
     elseif ($Mode -eq 'Check') {
         New-Item -ItemType Directory -Path 'artifacts' -Force | Out-Null
         & $GodotPath --headless --log-file artifacts/godot-smoke.log --path $projectRoot -- --smoke-test
+        if ($LASTEXITCODE -ne 0) { throw 'Character creator smoke test failed.' }
+        & $GodotPath --headless --log-file artifacts/lineage-lab-smoke.log --path $projectRoot -- --lineage-lab --smoke-test
     }
     else { & $GodotPath --path $projectRoot }
     if ($LASTEXITCODE -ne 0) { throw "Godot exited with code $LASTEXITCODE." }

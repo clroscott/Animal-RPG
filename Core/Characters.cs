@@ -24,13 +24,14 @@ public sealed class Character
         ["Navigation"] = 20,
         ["Medicine"] = 10
     };
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public BiologyProfile? Biology { get; set; }
 
     public Character Copy() => new()
     {
         Id = Id, ParentId = ParentId, Name = Name, Generation = Generation,
         AppearanceSeed = AppearanceSeed, Hue = Hue,
         Affinities = (float[])Affinities.Clone(), Features = (float[])Features.Clone(),
-        Skills = new Dictionary<string, float>(Skills)
+        Skills = new Dictionary<string, float>(Skills), Biology = Biology?.Copy()
     };
 
     public Family StrongestFamily => (Family)Array.IndexOf(Affinities, Affinities.Max());
@@ -72,6 +73,12 @@ public sealed class LineageRules
             c.Affinities[i] = Math.Clamp(parent.Affinities[i] + Between(random, -MutationRange, MutationRange), 0, 100);
         for (var i = 0; i < c.Features.Length; i++)
             c.Features[i] = Math.Clamp(parent.Features[i] + Between(random, -MutationRange, MutationRange), 0, 100);
+        if (c.Biology is not null)
+            foreach (var blend in c.Biology.Traits.Values)
+            {
+                var point = HexBlend.Project(blend.Point + new System.Numerics.Vector2(Between(random, -MutationRange, MutationRange), Between(random, -MutationRange, MutationRange)) / 100);
+                blend.X = point.X; blend.Y = point.Y;
+            }
         foreach (var key in c.Skills.Keys.ToArray())
             c.Skills[key] = parent.Skills[key] * Between(random, SkillRetentionMin, SkillRetentionMax);
         return c;
@@ -93,9 +100,10 @@ public sealed class LineageRules
 
 public sealed class LineageSave
 {
+    public const int CurrentVersion = 2;
     public const int MaxAncestors = 1000;
     public const int MaxJsonLength = 8 * 1024 * 1024;
-    [JsonRequired] public int Version { get; set; } = 1;
+    [JsonRequired] public int Version { get; set; } = CurrentVersion;
     [JsonRequired] public List<Character> Ancestors { get; set; } = [];
     [JsonRequired] public Character Current { get; set; } = new();
     [JsonRequired] public Character? CustomizationBaseline { get; set; }
@@ -115,8 +123,9 @@ public sealed class LineageSave
                 throw new InvalidDataException("Missing or invalid save version.");
             // Check this before reading the current schema. Never mistake a newer
             // format for corruption and replace it with an older backup.
-            if (versionNumber != 1) throw new NotSupportedException($"Unsupported lineage save version: {versionNumber}.");
+            if (versionNumber is not (1 or CurrentVersion)) throw new NotSupportedException($"Unsupported lineage save version: {versionNumber}.");
             var save = root.Deserialize<LineageSave>() ?? throw new InvalidDataException("Empty save.");
+            save.Version = CurrentVersion;
             save.Validate(rules ?? new LineageRules());
             return save;
         }
@@ -150,6 +159,11 @@ public sealed class LineageSave
                 .Any(pair => Math.Abs(pair.First - pair.Second) > rules.HeirAdjustment + .001f) ||
             Math.Abs(Current.Hue - baseline.Hue) > rules.HueAdjustment + .00001f)
             throw new InvalidDataException("Heir customization exceeds its allowed range.");
+        if ((Current.Biology is null) != (baseline.Biology is null)) throw new InvalidDataException("Heir biology does not match its baseline.");
+        if (Current.Biology is not null && baseline.Biology is not null)
+            foreach (var category in BiologyCatalog.Categories)
+                if (System.Numerics.Vector2.Distance(Current.Biology.Traits[category.Id].Point, baseline.Biology.Traits[category.Id].Point) > rules.HeirAdjustment / 100 + .0001f)
+                    throw new InvalidDataException("Heir biological edits exceed their allowed range.");
     }
 
     private static void ValidateCharacter(Character c)
@@ -160,5 +174,6 @@ public sealed class LineageSave
             c.Skills.Keys.Any(key => string.IsNullOrWhiteSpace(key) || key.Length > 80) ||
             c.Affinities.Concat(c.Features).Concat(c.Skills.Values).Any(v => !float.IsFinite(v) || v is < 0 or > 100))
             throw new InvalidDataException("Invalid character data.");
+        c.Biology?.Validate();
     }
 }

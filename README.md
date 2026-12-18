@@ -1,4 +1,4 @@
-# Animal RPG — Lineage Lab
+# Animal RPG
 
 The first runnable experiment for an original 2D tactical roguelite about an evolving mutant lineage. Built with **Godot 4.8 .NET and C#**, targeting Windows first.
 
@@ -10,7 +10,7 @@ The first runnable experiment for an original 2D tactical roguelite about an evo
 2. Right-click the **AnimalRPG** project and choose **Set as Startup Project**.
 3. Select **Animal RPG Demo** beside the green Run button and press **F5**, or **Ctrl+F5** to run without debugging.
 
-The checked-in launch profile builds the C# project and starts the portable Godot executable in the project folder. The game appears in its own window. Select **Godot Editor** instead to open the scene editor. Neither profile uses the PowerShell launcher.
+The checked-in launch profile builds the C# project and starts the portable Godot executable in the project folder. The game appears in its own window. Select **Godot Editor** to open the scene editor, or **Lineage Lab (development)** to experiment with inheritance separately. These profiles do not use the PowerShell launcher.
 
 The profiles use the Godot 4.8 .NET editor already extracted under `.tools/godot` (ignored by Git). On another machine, extract the matching editor there or update `Properties/launchSettings.json` to its location. The project requires the .NET 10 SDK.
 
@@ -41,14 +41,14 @@ On a new machine, download the .NET editor from https://godotengine.org/download
 
 ## Try this
 
-1. Randomize a founder or adjust all nine ancestry influences. These are independent values, not percentages or nation membership.
-2. Switch between sliders and a two-dimensional blend field. The field blends two chosen influences horizontally and body build vertically; other ancestry influences remain unchanged.
-3. Adjust physical traits independently of ancestry. A canine-heavy mutant can be flight-adapted or aquatic. The broad controls produce the whole appearance.
-4. Vary the founder's appearance to explore feathered, membrane or mixed wing-arms. There are two forelimbs, with gripping functionality; wings are not an additional pair of limbs.
-5. Preview three children and choose one. Children inherit biological characteristics with variation and some reduced learned proficiency. You can make limited changes to an heir's broad traits and colour.
-6. Continue through more generations. Save and load the chosen lineage locally.
+1. Choose a biological feature category: covering, frame, face, ears, forelimbs, feet, tail, senses or natural features.
+2. Drag the point inside its hex to mix six traits. Covering mixes fur, feathers, scales, smooth skin, quills and shell. The readout totals 100%; the percentages describe biological influence, not literal surface area.
+3. Use arrow keys to adjust the focused hex, Home for an even mix, or the buttons for pure traits. Switching categories preserves each mix.
+4. Watch the creature change. Broad anatomy and covering rules determine placement across the whole character; there is no individual limb editor. Wing-arms retain a grip for weapons.
+5. Randomize a creature, vary its pattern, choose a colour and name, then create it once. The saved-character recap is currently the end of the demo; combat is still to build.
+6. Reopen the demo and choose **Continue saved character** to inspect the saved creature.
 
-The numbers, flight/water descriptor thresholds, child count and customization allowance are **prototype values**, not approved game balance. Rerolling children is an experimentation tool. This lab does not establish reproduction timing, the death fallback, partner bonuses or a voluntary retirement feature. No training mechanic is implemented. The proficiency values exercise inheritance only; there is no combat or skill progression yet.
+The separate development lab retains the older ancestry controls, child previews and limited heir edits. Biological mixtures are inherited in the core model. Mutation amounts, child count, skill retention and customization allowances are **prototype values**, not approved balance. Reproduction timing, the death fallback, partner bonuses and retirement remain open. No training mechanic, combat or skill progression is implemented.
 
 The procedural creature is original placeholder concept art. It is not the selected production art style. The character model is independent of the renderer so sprites, commissioned art or another animation approach can replace it.
 
@@ -58,7 +58,7 @@ The procedural creature is original placeholder concept art. It is not the selec
 ./scripts/run.ps1 -Mode Check
 ```
 
-Runs deterministic character/inheritance checks and a Godot scene smoke test, including live slider updates, selecting an heir and enforcing customization limits.
+Runs hex-mixture geometry, character lifecycle, inheritance and save checks, plus Godot smoke tests for the opening creator and the separate development lab. This includes mouse/keyboard input, category persistence, saved biology and limited heir edits.
 
 To check the rules without Godot:
 
@@ -69,12 +69,12 @@ dotnet run --project Checks/AnimalRPG.Checks.csproj
 ## Layout
 
 - `Core/`: engine-independent character model, provisional inheritance rules and versioned save data.
-- `Scripts/`: Godot interface, keyboard/mouse blend field and replaceable creature preview.
-- `Scenes/`: startup scene.
+- `Scripts/`: Godot creator, keyboard/mouse hex controls, development lab and replaceable creature previews.
+- `Scenes/`: opening creator and separate development lab.
 - `Checks/`: repeatable checks with no testing-package dependencies.
 - `docs/`: original supplied design document and decisions from this conversation.
 
-Saves use Godot's `user://lineage-lab.json`, normally `%APPDATA%/Godot/app_userdata/Animal RPG — Lineage Lab/lineage-lab.json` on Windows. Choosing an heir retains a copy of the parent, and saves preserve the original adjustment baseline.
+The creator saves to `user://character.json`; the development lab uses `user://lineage-lab.json`. On Windows these normally live under `%APPDATA%/Godot/app_userdata/Animal RPG — Lineage Lab/`. The app-data directory name is retained for existing saves. Format v2 stores biological mixtures and still reads complete v1 saves. See [creator implementation notes](docs/character-creator.md).
 
 The full game still needs tactical hex combat, generated recruitment, travel, events, relationships and the campaign. This first build focuses on the character creator and succession.
 

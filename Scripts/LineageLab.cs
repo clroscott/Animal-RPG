@@ -82,15 +82,15 @@ public partial class LineageLab : Control
         var familyRow = Row(_map, 8);
         _leftFamily = FamilyPicker(familyRow, Family.Canine); _rightFamily = FamilyPicker(familyRow, Family.Avian);
         _leftFamily.ItemSelected += _ => SyncPad(); _rightFamily.ItemSelected += _ => SyncPad();
-        Label(_map, "Top: lighter build · Bottom: heavier build", 13, Muted);
+        Label(_map, "→ More left-hand ancestry · ↑ More right-hand ancestry", 13, Muted);
         _pad = new BlendPad(); _map.AddChild(_pad);
         _pad.Changed += (x, y) =>
         {
             var a = _leftFamily.Selected; var b = _rightFamily.Selected;
             if (a == b) { SetStatus("Choose two different ancestry influences for blending."); return; }
-            _save.Current.Affinities[a] = Adjust((1 - x) * 100, a, false);
-            _save.Current.Affinities[b] = Adjust(x * 100, b, false);
-            _save.Current.Features[(int)Feature.Build] = Adjust(y * 100, (int)Feature.Build, true);
+            var values = AncestryPlane.Influences(x, y);
+            _save.Current.Affinities[a] = Adjust(values.Horizontal, a, false);
+            _save.Current.Affinities[b] = Adjust(values.Vertical, b, false);
             _candidates = []; Refresh();
         };
         Label(_map, "Other ancestry influences stay as they are.", 13, Muted);
@@ -225,7 +225,8 @@ public partial class LineageLab : Control
     {
         var a = _save.Current.Affinities[_leftFamily.Selected];
         var b = _save.Current.Affinities[_rightFamily.Selected];
-        _pad.Selection = new Vector2(a + b == 0 ? .5f : b / (a + b), _save.Current.Get(Feature.Build) / 100);
+        var point = AncestryPlane.Position(a, b);
+        _pad.Selection = new Vector2(point.X, point.Y);
         _pad.QueueRedraw();
     }
 
@@ -341,8 +342,8 @@ public partial class LineageLab : Control
             _pad.Size = new Vector2(300, 200);
             _pad._GuiInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true, Position = new Vector2(288, 188) });
             _pad._GuiInput(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = false });
-            if (_save.Current.Get(Family.Avian) != 100 || _save.Current.Get(Family.Canine) != 0 || _save.Current.Get(Feature.Build) != 100)
-                throw new Exception("Two-dimensional blend did not update ancestry and build.");
+            if (_save.Current.Get(Family.Canine) != 100 || _save.Current.Get(Family.Avian) != 0)
+                throw new Exception("Two-dimensional ancestry controls did not update independently.");
             var parent = _save.Current.Copy();
             _candidates = [_rules.Child(parent, new Random(42))];
             _save.Current.Name = " ";

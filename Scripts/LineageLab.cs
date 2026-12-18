@@ -8,6 +8,7 @@ public partial class LineageLab : Control
     private readonly LineageRules _rules = new();
     private readonly Random _random = new();
     private LineageSave _save = new();
+    private LineageFileStore _fileStore = null!;
     private Character[] _candidates = [];
     private readonly List<(HSlider Slider, Label Value, int Index, bool Physical)> _sliders = [];
     private readonly List<Button> _candidateButtons = [];
@@ -27,6 +28,7 @@ public partial class LineageLab : Control
     public override void _Ready()
     {
         Theme = MakeTheme();
+        _fileStore = new LineageFileStore(ProjectSettings.GlobalizePath(SavePath), _rules);
         _save.Current = _rules.Founder(_random);
         Build();
         Refresh();
@@ -175,7 +177,9 @@ public partial class LineageLab : Control
 
     private void ChooseHeir(int index)
     {
-        if (index >= _candidates.Length) return;
+        if (index < 0 || index >= _candidates.Length) return;
+        if (string.IsNullOrWhiteSpace(_save.Current.Name)) { SetStatus("Give this character a name before choosing an heir."); return; }
+        if (_save.Ancestors.Count >= LineageSave.MaxAncestors) { SetStatus("This lineage has reached the prototype save limit."); return; }
         _save.Ancestors.Add(_save.Current.Copy());
         _save.Current = _candidates[index].Copy();
         _save.CustomizationBaseline = _save.Current.Copy();
@@ -197,8 +201,8 @@ public partial class LineageLab : Control
             item.Slider.SetValueNoSignal(v);
             item.Value.Text = baseline is null ? $"{v:0}" : $"{v:0}  ({v - b:+0;-0;0})";
         }
-        _hue.MinValue = baseline is null ? 0 : Math.Max(0, baseline.Hue - .08f);
-        _hue.MaxValue = baseline is null ? 1 : Math.Min(1, baseline.Hue + .08f);
+        _hue.MinValue = baseline is null ? 0 : Math.Max(0, baseline.Hue - _rules.HueAdjustment);
+        _hue.MaxValue = baseline is null ? 1 : Math.Min(1, baseline.Hue + _rules.HueAdjustment);
         _hue.SetValueNoSignal(_save.Current.Hue);
         _randomize.Disabled = baseline is not null;
         _appearance.Disabled = baseline is not null;
@@ -245,22 +249,22 @@ public partial class LineageLab : Control
     private void Save()
     {
         if (string.IsNullOrWhiteSpace(_save.Current.Name)) { SetStatus("Give this character a name first."); return; }
-        using var file = Godot.FileAccess.Open(SavePath, Godot.FileAccess.ModeFlags.Write);
-        if (file is null) { SetStatus("Could not save: " + Godot.FileAccess.GetOpenError()); return; }
-        file.StoreString(_save.ToJson()); SetStatus("Saved locally. " + ProjectSettings.GlobalizePath(SavePath));
+        try { _fileStore.Save(_save); SetStatus("Lineage saved."); }
+        catch (NotSupportedException) { SetStatus("The existing save needs a compatible version of the game."); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
+        { SetStatus("Could not save this lineage."); }
     }
 
     private void Load()
     {
-        if (!Godot.FileAccess.FileExists(SavePath)) { SetStatus("No saved lineage yet. Create a founder and save first."); return; }
+        if (!_fileStore.Exists) { SetStatus("No saved lineage yet. Create a founder and save first."); return; }
         try
         {
-            using var file = Godot.FileAccess.Open(SavePath, Godot.FileAccess.ModeFlags.Read);
-            if (file is null) { SetStatus("Could not open save: " + Godot.FileAccess.GetOpenError()); return; }
-            var loaded = LineageSave.FromJson(file.GetAsText());
-            _save = loaded; _candidates = []; Refresh(); SetStatus("Loaded your saved lineage.");
+            var loaded = _fileStore.Load();
+            _save = loaded.Save; _candidates = []; Refresh();
+            SetStatus(loaded.RecoveredFromBackup ? "Recovered your previous lineage from its backup." : "Loaded your saved lineage.");
         }
-        catch (Exception e) when (e is System.Text.Json.JsonException or InvalidDataException or NotSupportedException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException)
         { SetStatus("Could not read this lineage save. Your current character is unchanged."); }
     }
 
@@ -341,6 +345,11 @@ public partial class LineageLab : Control
                 throw new Exception("Two-dimensional blend did not update ancestry and build.");
             var parent = _save.Current.Copy();
             _candidates = [_rules.Child(parent, new Random(42))];
+            _save.Current.Name = " ";
+            ChooseHeir(0);
+            if (_save.Current.Id != parent.Id || _save.Ancestors.Count != 0)
+                throw new Exception("An unnamed parent entered the lineage history.");
+            _save.Current.Name = parent.Name;
             ChooseHeir(0);
             var baseline = _save.CustomizationBaseline!.Get(Feature.Flight);
             slider.Value = 0;
@@ -349,17 +358,9 @@ public partial class LineageLab : Control
             _save = LineageSave.FromJson(_save.ToJson()); Refresh();
             // Use a separate test file; never overwrite the player's actual save.
             DirAccess.MakeDirRecursiveAbsolute(ProjectSettings.GlobalizePath("res://artifacts"));
-            const string testPath = "res://artifacts/smoke-save.json";
-            using (var file = Godot.FileAccess.Open(testPath, Godot.FileAccess.ModeFlags.Write))
-            {
-                if (file is null) throw new Exception("Could not open test save for writing.");
-                file.StoreString(_save.ToJson());
-            }
-            using (var file = Godot.FileAccess.Open(testPath, Godot.FileAccess.ModeFlags.Read))
-            {
-                if (file is null || LineageSave.FromJson(file.GetAsText()).Current.Id != _save.Current.Id)
-                    throw new Exception("Local save round trip failed.");
-            }
+            var store = new LineageFileStore(ProjectSettings.GlobalizePath("res://artifacts/smoke-save.json"), _rules);
+            store.Save(_save);
+            if (store.Load().Save.Current.Id != _save.Current.Id) throw new Exception("Local save round trip failed.");
             GD.Print("PASS: Godot scene, live slider signals, heir selection, limited customization and local save round trip.");
             GetTree().Quit();
         }

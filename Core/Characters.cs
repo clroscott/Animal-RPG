@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace AnimalRPG.Core;
 
@@ -9,15 +10,15 @@ public enum Feature { Build, Flight, Water, Protection, Vision }
 // Affinities are independent, not percentages, identities or trait restrictions.
 public sealed class Character
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
-    public Guid? ParentId { get; set; }
-    public string Name { get; set; } = "New founder";
-    public int Generation { get; set; } = 1;
-    public int AppearanceSeed { get; set; }
-    public float Hue { get; set; } = .10f;
-    public float[] Affinities { get; set; } = new float[9];
-    public float[] Features { get; set; } = [45, 20, 20, 30, 50];
-    public Dictionary<string, float> Skills { get; set; } = new()
+    [JsonRequired] public Guid Id { get; set; } = Guid.NewGuid();
+    [JsonRequired] public Guid? ParentId { get; set; }
+    [JsonRequired] public string Name { get; set; } = "New founder";
+    [JsonRequired] public int Generation { get; set; } = 1;
+    [JsonRequired] public int AppearanceSeed { get; set; }
+    [JsonRequired] public float Hue { get; set; } = .10f;
+    [JsonRequired] public float[] Affinities { get; set; } = new float[9];
+    [JsonRequired] public float[] Features { get; set; } = [45, 20, 20, 30, 50];
+    [JsonRequired] public Dictionary<string, float> Skills { get; set; } = new()
     {
         ["Weapon proficiency"] = 35,
         ["Navigation"] = 20,
@@ -42,6 +43,7 @@ public sealed class LineageRules
     // Named tunables intentionally keep provisional balance out of presentation.
     public float MutationRange { get; init; } = 14;
     public float HeirAdjustment { get; init; } = 8;
+    public float HueAdjustment { get; init; } = .08f;
     public float SkillRetentionMin { get; init; } = .45f;
     public float SkillRetentionMax { get; init; } = .70f;
 
@@ -91,37 +93,71 @@ public sealed class LineageRules
 
 public sealed class LineageSave
 {
-    public int Version { get; set; } = 1;
-    public List<Character> Ancestors { get; set; } = [];
-    public Character Current { get; set; } = new();
-    public Character? CustomizationBaseline { get; set; }
+    public const int MaxAncestors = 1000;
+    public const int MaxJsonLength = 8 * 1024 * 1024;
+    [JsonRequired] public int Version { get; set; } = 1;
+    [JsonRequired] public List<Character> Ancestors { get; set; } = [];
+    [JsonRequired] public Character Current { get; set; } = new();
+    [JsonRequired] public Character? CustomizationBaseline { get; set; }
 
     public string ToJson() => JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
 
-    public static LineageSave FromJson(string json)
+    public static LineageSave FromJson(string json, LineageRules? rules = null)
     {
-        using var document = JsonDocument.Parse(json);
-        if (document.RootElement.ValueKind != JsonValueKind.Object ||
-            !document.RootElement.TryGetProperty("Version", out _) ||
-            !document.RootElement.TryGetProperty("Current", out _))
-            throw new InvalidDataException("Missing lineage data.");
-        var save = JsonSerializer.Deserialize<LineageSave>(json) ?? throw new InvalidDataException("Empty save.");
-        if (save.Version != 1 || save.Current is null || save.Ancestors is null || save.Ancestors.Count > 1000)
-            throw new InvalidDataException("Unsupported or invalid lineage save.");
-        foreach (var c in save.Ancestors.Append(save.Current).Concat(save.CustomizationBaseline is null ? [] : new[] { save.CustomizationBaseline }))
-            Validate(c);
-        if (save.CustomizationBaseline is { } baseline && (baseline.Id != save.Current.Id || baseline.Generation != save.Current.Generation))
-            throw new InvalidDataException("Heir customization baseline does not match.");
-        if (save.Current.Generation > 1 && save.CustomizationBaseline is null)
-            throw new InvalidDataException("Missing heir customization baseline.");
-        return save;
+        if (string.IsNullOrWhiteSpace(json) || json.Length > MaxJsonLength)
+            throw new InvalidDataException("Empty or oversized lineage save.");
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("Version", out var version) ||
+                version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var versionNumber))
+                throw new InvalidDataException("Missing or invalid save version.");
+            // Check this before reading the current schema. Never mistake a newer
+            // format for corruption and replace it with an older backup.
+            if (versionNumber != 1) throw new NotSupportedException($"Unsupported lineage save version: {versionNumber}.");
+            var save = root.Deserialize<LineageSave>() ?? throw new InvalidDataException("Empty save.");
+            save.Validate(rules ?? new LineageRules());
+            return save;
+        }
+        catch (JsonException e) { throw new InvalidDataException("Malformed or incomplete lineage save.", e); }
     }
 
-    private static void Validate(Character c)
+    private void Validate(LineageRules rules)
     {
-        if (c is null || string.IsNullOrWhiteSpace(c.Name) || c.Name.Length > 40 || c.Generation < 1 ||
+        if (Current is null || Ancestors is null || Ancestors.Count > MaxAncestors)
+            throw new InvalidDataException("Invalid lineage save.");
+        var ids = new HashSet<Guid>();
+        Character? previous = null;
+        var generation = 1;
+        foreach (var c in Ancestors.Append(Current))
+        {
+            ValidateCharacter(c);
+            if (!ids.Add(c.Id) || c.Generation != generation++ || c.ParentId != previous?.Id)
+                throw new InvalidDataException("Broken lineage history.");
+            previous = c;
+        }
+        if (Current.Generation == 1)
+        {
+            if (CustomizationBaseline is not null) throw new InvalidDataException("A founder cannot have an heir baseline.");
+            return;
+        }
+        var baseline = CustomizationBaseline ?? throw new InvalidDataException("Missing heir customization baseline.");
+        ValidateCharacter(baseline);
+        if (baseline.Id != Current.Id || baseline.ParentId != Current.ParentId || baseline.Generation != Current.Generation)
+            throw new InvalidDataException("Heir customization baseline does not match.");
+        if (Current.Affinities.Zip(baseline.Affinities).Concat(Current.Features.Zip(baseline.Features))
+                .Any(pair => Math.Abs(pair.First - pair.Second) > rules.HeirAdjustment + .001f) ||
+            Math.Abs(Current.Hue - baseline.Hue) > rules.HueAdjustment + .00001f)
+            throw new InvalidDataException("Heir customization exceeds its allowed range.");
+    }
+
+    private static void ValidateCharacter(Character c)
+    {
+        if (c is null || c.Id == Guid.Empty || string.IsNullOrWhiteSpace(c.Name) || c.Name.Length > 40 || c.Generation < 1 || c.AppearanceSeed < 0 ||
             c.Affinities is null || c.Affinities.Length != 9 || c.Features is null || c.Features.Length != 5 ||
             c.Skills is null || c.Skills.Count > 30 || !float.IsFinite(c.Hue) || c.Hue is < 0 or > 1 ||
+            c.Skills.Keys.Any(key => string.IsNullOrWhiteSpace(key) || key.Length > 80) ||
             c.Affinities.Concat(c.Features).Concat(c.Skills.Values).Any(v => !float.IsFinite(v) || v is < 0 or > 100))
             throw new InvalidDataException("Invalid character data.");
     }

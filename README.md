@@ -61,4 +61,6 @@ The full game still needs tactical hex combat, generated recruitment, travel, ev
 
 [GitHub repository](https://github.com/clroscott/Animal-RPG) · [Animal RPG board](https://github.com/users/clroscott/projects/5)
 
-The GitHub setup follows BudgetApp, with Godot-specific PR checks, dependency review and a small starter backlog. The repository is public; its project remains private like BudgetApp's project. See [setup details](docs/github-setup.md). Build output, downloaded engines, caches and local artifacts are excluded from Git.
+The GitHub setup follows BudgetApp, with Godot-specific PR checks, dependency review and a prioritized development backlog. The repository is public; its project remains private like BudgetApp's project. See the [development plan](docs/development-plan.md), [code review](docs/code-review-2026-12-18.md) and [setup details](docs/github-setup.md). Build output, downloaded engines, caches and local artifacts are excluded from Git.
+
+Saves are validated before replacement, with the previous valid copy retained as `.bak`. Loading can recover that backup if the main copy is missing or corrupt. Unsupported future formats are not silently downgraded or overwritten.

@@ -23,6 +23,9 @@ jobs:
         run: dotnet build AnimalRPG.sln --configuration Debug
       - name: Check character and inheritance rules
         run: dotnet run --project Checks/AnimalRPG.Checks.csproj --no-build
+      - name: Validate development backlog and dependencies
+        shell: pwsh
+        run: ./tools/Sync-DevelopmentBoard.ps1
       - name: Download portable Godot .NET
         shell: pwsh
         run: |
